@@ -1,59 +1,8 @@
-<!doctype html>
-<html lang="hi">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820"><title>Cricket 777 Admin</title>
-<style>
-:root{--bg:#101820;--panel:#1c2932;--green:#087b5b;--mint:#26d0a0;--muted:#9eadb7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
-header{background:var(--panel);padding:16px 19px;border-bottom:1px solid #30414b}
-.brand{font-size:22px;font-weight:900;color:var(--mint)}.sub{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:4px}
-main{max-width:760px;margin:25px auto;padding:0 14px 35px}.card{background:var(--panel);padding:20px;border-radius:16px;margin:14px 0}
-h1{font-size:21px;margin:0 0 7px}p{color:var(--muted);font-size:13px;line-height:1.5}
-label{display:block;color:#dce5e9;font-size:12px;margin:15px 0 7px}
-input{width:100%;padding:14px;border:1px solid #40525d;background:#101820;color:white;border-radius:9px;font-size:16px}
-button{border:0;background:var(--green);color:white;font-weight:bold;border-radius:9px;padding:13px 16px;font-size:14px;cursor:pointer}
-.primary{width:100%;margin-top:18px}.muted{background:#34434d}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
-.tile{background:#263640;border:1px solid #344650;padding:16px;border-radius:12px;font-weight:bold}.tile small{display:block;color:var(--muted);font-weight:normal;margin-top:6px}
-.notice{background:#3b3020;color:#ffdf9c;padding:12px;border-radius:9px;font-size:12px;line-height:1.5;margin-top:14px}
-.hidden{display:none}.error{color:#ff9b9b;font-size:13px;margin-top:12px}.ok{color:var(--mint)}
-.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-@media(max-width:440px){.grid{grid-template-columns:1fr}.toprow{align-items:flex-start;flex-direction:column}}
-</style>
-</head>
-<body>
-<header><div class="brand">🏏 CRICKET 777</div><div class="sub">OWNER ADMIN PANEL</div></header>
-<main>
-<section id="login" class="card">
-<h1>मालिक लॉगिन</h1><p>अपने Cricket 777 Admin Account से लॉगिन करें।</p>
-<form id="loginForm">
-<label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="80">
-<label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-<button class="primary" type="submit">सुरक्षित लॉगिन</button>
-<div id="loginMsg" class="error" role="alert"></div>
-</form>
-<div class="notice">यह मालिकों के लिए सुरक्षित लॉगिन स्क्रीन है। Username और password सर्वर पर सेट होंगे; इस पेज में कोई default password नहीं है।</div>
-</section>
-<section id="dashboard" class="card hidden">
-<div class="toprow"><div><h1>Admin Dashboard</h1><p class="ok">आप लॉगिन हैं — Owner Access</p></div><button id="logout" class="muted">Logout</button></div>
-<div class="grid">
-<div class="tile">🏏 मैच मैनेजमेंट<small>मैचों की सूची और स्थिति</small></div>
-<div class="tile">🛡️ टीम मैनेजमेंट<small>टीम की जानकारी</small></div>
-<div class="tile">📊 स्कोर अपडेट<small>स्कोर डेटा कंट्रोल</small></div>
-<div class="tile">👥 यूजर मैनेजमेंट<small>यूजर रिकॉर्ड</small></div>
-</div>
-<div class="notice">यह शुरुआती Admin Dashboard है। मैच/स्कोर/यूजर मैनेजमेंट के वास्तविक बटन और डेटाबेस अभी जोड़ने बाकी हैं। लाइव स्कोर के लिए अलग licensed cricket API और backend integration चाहिए।</div>
-</section>
-</main>
-<script>
-const loginBox=document.getElementById('login'),dash=document.getElementById('dashboard'),msg=document.getElementById('loginMsg');
-function show(logged){loginBox.classList.toggle('hidden',logged);dash.classList.toggle('hidden',!logged)}
-async function check(){try{const r=await fetch('/api/me');const d=await r.json();show(d.loggedIn)}catch(e){show(false)}}
-document.getElementById('loginForm').addEventListener('submit',async e=>{
- e.preventDefault();msg.textContent='लॉगिन जाँच रहे हैं…';
- try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,password:document.getElementById('password').value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Login असफल');msg.textContent='';show(true)}catch(err){msg.textContent=err.message}
-});
-document.getElementById('logout').addEventListener('click',async()=>{await fetch('/api/logout',{method:'POST'});show(false)});
-check();
-</script>
-</body></html>
+{
+  "rules": {
+    "score": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === 'GqlWXnANk0QXOSmsgY4iA9KGN1D2'"
+    }
+  }
+}
