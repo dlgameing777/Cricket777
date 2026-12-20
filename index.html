@@ -1,15 +1,184 @@
-{
-  "rules": {
-    "score": {
-      ".read": true,
-      ".write": "auth != null && auth.uid === {
-  "rules": {
-    "score": {
-      ".read": true,
-      ".write": "auth != null && auth.uid === 'GqlWXnANk0QXOSmsgY4iA9KGN1D2'"
-    }
-  }
-}'"
-    }
-  }
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket 777</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif}
+header{background:#087b5b;padding:18px;text-align:center;font-size:25px;font-weight:bold}
+.container{max-width:600px;margin:20px auto;padding:15px}
+.card{background:#1c2932;padding:20px;border-radius:14px;margin-bottom:18px}
+h2{text-align:center;color:#26d0a0}
+input,button,select{width:100%;padding:13px;margin:7px 0;border:0;border-radius:8px;font-size:16px}
+input{background:#eef2f3;color:#111}
+button{background:#087b5b;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#099b70}
+.score{text-align:center;font-size:38px;font-weight:bold;margin:15px}
+.muted{text-align:center;color:#aab7bd}
+.hidden{display:none}
+.row{display:flex;gap:8px}
+.row>*{width:50%}
+</style>
+</head>
+<body>
+
+<header>🏏 CRICKET 777</header>
+
+<div class="container">
+
+<div class="card">
+<h2>🔴 LIVE SCORE</h2>
+<div id="matchName" class="muted">Match Loading...</div>
+<div class="score" id="teams">Team A vs Team B</div>
+<div class="score" id="score">0/0</div>
+<div class="muted" id="overs">Overs: 0.0</div>
+<div class="muted" id="status">Match शुरू होने वाला है</div>
+</div>
+
+<div class="card" id="loginBox">
+<h2>OWNER ADMIN LOGIN</h2>
+<input type="email" id="email" placeholder="Admin Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<p class="muted" id="loginMessage">केवल अधिकृत Admin लॉगिन कर सकता है।</p>
+</div>
+
+<div class="card hidden" id="adminPanel">
+<h2>ADMIN DASHBOARD</h2>
+<p class="muted">आप Admin के रूप में लॉगिन हैं।</p>
+
+<input id="matchInput" placeholder="Match Name">
+
+<div class="row">
+<input id="teamA" placeholder="Team A">
+<input id="teamB" placeholder="Team B">
+</div>
+
+<div class="row">
+<input id="runs" type="number" min="0" placeholder="Runs">
+<input id="wickets" type="number" min="0" max="10" placeholder="Wickets">
+</div>
+
+<input id="oversInput" placeholder="Overs जैसे 12.3">
+<input id="statusInput" placeholder="Match Status">
+
+<button onclick="saveScore()">UPDATE LIVE SCORE</button>
+<button onclick="logout()" style="background:#a83232">LOGOUT</button>
+<p id="saveMessage" class="muted"></p>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDoDAmOfsohesX4drHfZGDvr7_D-2qZ7V4",
+  authDomain: "cricket777-a9fea.firebaseapp.com",
+  databaseURL: "https://cricket777-a9fea-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "cricket777-a9fea",
+  storageBucket: "cricket777-a9fea.firebasestorage.app",
+  messagingSenderId: "984009314300",
+  appId: "1:984009314300:web:49cfba46d1aafe10d1ec79",
+  measurementId: "G-FY8SFXE71R"
+};
+
+const ADMIN_UID = "GqlWXnANk0QXOSmsgY4iA9KGN1D2";
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+const scoreRef = db.ref("score");
+
+function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  auth.signInWithEmailAndPassword(email,password)
+  .catch(error=>{
+    document.getElementById("loginMessage").textContent = error.message;
+  });
 }
+
+function logout(){
+  auth.signOut();
+}
+
+auth.onAuthStateChanged(user=>{
+  const isAdmin = user && user.uid === ADMIN_UID;
+  document.getElementById("adminPanel").classList.toggle("hidden",!isAdmin);
+  document.getElementById("loginBox").classList.toggle("hidden",!!isAdmin);
+
+  if(user && !isAdmin){
+    auth.signOut();
+    document.getElementById("loginMessage").textContent = "Admin access नहीं है।";
+  }
+});
+
+scoreRef.on("value",snapshot=>{
+  const data = snapshot.val();
+  if(!data) return;
+
+  document.getElementById("matchName").textContent = data.match || "Live Match";
+  document.getElementById("teams").textContent =
+    (data.teamA || "Team A") + " vs " + (data.teamB || "Team B");
+  document.getElementById("score").textContent =
+    (data.runs ?? 0) + "/" + (data.wickets ?? 0);
+  document.getElementById("overs").textContent =
+    "Overs: " + (data.overs || "0.0");
+  document.getElementById("status").textContent =
+    data.status || "Match शुरू होने वाला है";
+
+  if(auth.currentUser && auth.currentUser.uid === ADMIN_UID){
+    document.getElementById("matchInput").value = data.match || "";
+    document.getElementById("teamA").value = data.teamA || "";
+    document.getElementById("teamB").value = data.teamB || "";
+    document.getElementById("runs").value = data.runs ?? 0;
+    document.getElementById("wickets").value = data.wickets ?? 0;
+    document.getElementById("oversInput").value = data.overs || "0.0";
+    document.getElementById("statusInput").value = data.status || "";
+  }
+});
+
+function saveScore(){
+  const user = auth.currentUser;
+  if(!user || user.uid !== ADMIN_UID){
+    document.getElementById("saveMessage").textContent = "Admin login जरूरी है।";
+    return;
+  }
+
+  const runs = Number(document.getElementById("runs").value);
+  const wickets = Number(document.getElementById("wickets").value);
+
+  if(!Number.isInteger(runs) || runs < 0 ||
+     !Number.isInteger(wickets) || wickets < 0 || wickets > 10){
+    document.getElementById("saveMessage").textContent = "Runs और wickets सही भरें।";
+    return;
+  }
+
+  const data = {
+    match: document.getElementById("matchInput").value.trim(),
+    teamA: document.getElementById("teamA").value.trim(),
+    teamB: document.getElementById("teamB").value.trim(),
+    runs: runs,
+    wickets: wickets,
+    overs: document.getElementById("oversInput").value.trim(),
+    status: document.getElementById("statusInput").value.trim()
+  };
+
+  scoreRef.set(data)
+  .then(()=>{
+    document.getElementById("saveMessage").textContent = "Score सफलतापूर्वक अपडेट हुआ!";
+  })
+  .catch(error=>{
+    document.getElementById("saveMessage").textContent = "Error: " + error.message;
+  });
+}
+</script>
+</body>
+</html>
