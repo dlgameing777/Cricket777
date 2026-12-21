@@ -180,5 +180,59 @@ function saveScore(){
   });
 }
 </script>
+  
+<section id="live-cricket" style="background:#101820;color:white;padding:16px;border-radius:12px;margin:15px;">
+  <h2>🏏 CRICKET 777 LIVE MATCHES</h2>
+  <button onclick="loadCricketMatches()">Refresh Score</button>
+  <p id="cricket-status">मैच लोड हो रहे हैं...</p>
+  <div id="cricket-matches"></div>
+</section>
+
+<script>
+const CRICKET_API =
+"https://cricket777api.jrgnyggdnbgh.workers.dev";
+
+async function loadCricketMatches() {
+  const status = document.getElementById("cricket-status");
+  const box = document.getElementById("cricket-matches");
+
+  status.textContent = "स्कोर लोड हो रहा है...";
+
+  try {
+    const response = await fetch(CRICKET_API);
+    if (!response.ok) throw new Error("API Error");
+
+    const result = await response.json();
+    if (!result.data || !result.data.length) {
+      status.textContent = "अभी मैच उपलब्ध नहीं हैं।";
+      box.innerHTML = "";
+      return;
+    }
+
+    status.textContent = "मैच: " + result.data.length;
+
+    box.innerHTML = result.data.map(match => {
+      const scores = (match.score || []).map(s =>
+        `<p>${s.inning || ""}: ${s.r}/${s.w} (${s.o} overs)</p>`
+      ).join("");
+
+      return `
+        <div style="background:#1c2932;padding:12px;margin:12px 0;border-radius:10px;">
+          <h3>${match.name || "Cricket Match"}</h3>
+          <p>${match.matchType || ""}</p>
+          ${scores}
+          <p>${match.status || "स्थिति उपलब्ध नहीं"}</p>
+        </div>`;
+    }).join("");
+
+  } catch (error) {
+    status.textContent = "स्कोर नहीं मिला। बाद में Refresh करें।";
+  }
+}
+
+loadCricketMatches();
+</script>
+</body>
+</html>
 </body>
 </html>
